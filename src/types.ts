@@ -154,6 +154,8 @@ export interface CoupleEvent {
   secondaryPhoto?: string;
   couplePhoto?: string;
   galleryPhotos: string[];
+  slideshowPhotos?: string[];
+  originalGalleryPhotos?: string[];
   
   // Story & Quotes
   loveStoryKh?: string;

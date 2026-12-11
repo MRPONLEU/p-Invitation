@@ -29,6 +29,7 @@ export default async function handler(req: any, res: any) {
 
   const url = new URL(req.url || '', baseUrl);
   const id = (req.query?.id || url.searchParams.get('id') || '').toString().trim();
+  const guestCode = (req.query?.guest || url.searchParams.get('guest') || '').toString().trim();
 
   let html = '';
   try {
@@ -56,12 +57,27 @@ export default async function handler(req: any, res: any) {
       const venueText = fields.venueNameKh?.stringValue || '';
       const hasCover = Boolean(fields.coverPhoto?.stringValue || fields.couplePhoto?.stringValue);
 
+      let guestDisplayName = '';
+      if (guestCode && Array.isArray(fields.guests?.arrayValue?.values)) {
+        const matchedGuest = fields.guests.arrayValue.values.find((item: any) => {
+          const gFields = item?.mapValue?.fields;
+          return gFields?.code?.stringValue === guestCode;
+        })?.mapValue?.fields;
+        if (matchedGuest) {
+          const gTitle = matchedGuest.titleKh?.stringValue || '';
+          const gName = matchedGuest.fullNameKh?.stringValue || '';
+          guestDisplayName = [gTitle, gName].filter(Boolean).join(' ').trim();
+        }
+      }
+
       const title = groom && bride
         ? `សិរីមង្គលអាពាហ៍ពិពាហ៍ ${groom} & ${bride}`
         : 'សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍ឌីជីថល';
 
       const description = [
-        groom && bride ? `យើងខ្ញុំ ${groom} & ${bride} សូមគោរពអញ្ជើញចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍` : 'សូមគោរពអញ្ជើញចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍',
+        guestDisplayName
+          ? `សូមគោរពអញ្ជើញ ${guestDisplayName} ចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍`
+          : (groom && bride ? `យើងខ្ញុំ ${groom} & ${bride} សូមគោរពអញ្ជើញចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍` : 'សូមគោរពអញ្ជើញចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍'),
         dateText ? `នៅ${dateText}` : '',
         venueText ? `ស្ថិតនៅ ${venueText}` : ''
       ].filter(Boolean).join(' ');

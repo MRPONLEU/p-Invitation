@@ -169,9 +169,9 @@ export const GuestInvitationView: React.FC<GuestInvitationViewProps> = ({
     };
   }, []);
 
-  // Photo gallery list for lightbox navigation
+  // Photo gallery list for lightbox navigation (always use full original Drive/source photo when available)
   const galleryList = (couple.galleryPhotos && couple.galleryPhotos.length > 0)
-    ? couple.galleryPhotos
+    ? couple.galleryPhotos.map((photo, idx) => formatImageUrl(couple.originalGalleryPhotos?.[idx] || photo) || photo)
     : (activePhoto ? [activePhoto] : []);
 
   const currentPhotoIndex = activePhotoIndex !== null 
@@ -1161,23 +1161,34 @@ export const GuestInvitationView: React.FC<GuestInvitationViewProps> = ({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {(couple.galleryPhotos || []).map((photo, idx) => (
-                    <div 
-                      key={idx} 
-                      onClick={() => {
-                        setActivePhoto(photo);
-                        setActivePhotoIndex(idx);
-                        setLightboxZoom(1);
-                      }} 
-                      className={`relative h-36 sm:h-44 rounded-xl overflow-hidden cursor-pointer group ring-1 ${isClassicGoldTheme ? 'ring-[#cc9900]/50 shadow-none' : 'ring-[#D4AF37]/40 shadow-sm'} bg-transparent`}
-                    >
-                      <img src={photo} alt={`Pre-wedding ${idx + 1}`} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-2 pointer-events-none">
-                        <span className="text-[10px] sm:text-xs text-amber-200 font-battambang drop-shadow-md">🔍 ប៉ះមើលធំ</span>
+                <div className="grid grid-cols-5 gap-2.5">
+                  {(couple.galleryPhotos || []).map((photo, idx, arr) => {
+                    const row = Math.floor(idx / 2);
+                    const isLeft = idx % 2 === 0;
+                    const isLoneLast = idx === arr.length - 1 && isLeft;
+                    const spanClass = isLoneLast
+                      ? 'col-span-5'
+                      : row % 2 === 0
+                      ? (isLeft ? 'col-span-2' : 'col-span-3')
+                      : (isLeft ? 'col-span-3' : 'col-span-2');
+
+                    return (
+                      <div 
+                        key={idx} 
+                        onClick={() => {
+                          setActivePhoto(galleryList[idx] || photo);
+                          setActivePhotoIndex(idx);
+                          setLightboxZoom(1);
+                        }} 
+                        className={`${spanClass} relative h-44 sm:h-52 rounded-xl overflow-hidden cursor-pointer group ring-1 ${isClassicGoldTheme ? 'ring-[#cc9900]/50 shadow-none' : 'ring-[#D4AF37]/40 shadow-sm'} bg-transparent`}
+                      >
+                        <img src={photo} alt={`Pre-wedding ${idx + 1}`} className="w-full h-full object-cover object-center opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-2 pointer-events-none">
+                          <span className="text-[10px] sm:text-xs text-amber-200 font-battambang drop-shadow-md">🔍 ប៉ះមើលធំ</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

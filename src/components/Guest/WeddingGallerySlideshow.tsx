@@ -62,18 +62,20 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
   lang,
   onProceedToInvitation,
 }) => {
-  // Extract photos for the slideshow: If user uploaded custom galleryPhotos, use ONLY galleryPhotos!
+  // Extract photos for the slideshow: Prefer couple.slideshowPhotos (9:16 cropped), fallback to couple.galleryPhotos
   const photos = useMemo(() => {
     const list: string[] = [];
 
-    // 1. If couple has custom uploaded galleryPhotos, use strictly those photos!
-    if (couple.galleryPhotos && couple.galleryPhotos.length > 0) {
-      for (const p of couple.galleryPhotos) {
-        if (p) {
-          const formatted = formatImageUrl(p);
-          if (formatted && !list.includes(formatted)) {
-            list.push(formatted);
-          }
+    const sourceList =
+      couple.slideshowPhotos && couple.slideshowPhotos.length > 0
+        ? couple.slideshowPhotos.map((sp, idx) => sp || couple.galleryPhotos?.[idx] || '')
+        : couple.galleryPhotos || [];
+
+    for (const p of sourceList) {
+      if (p) {
+        const formatted = formatImageUrl(p);
+        if (formatted && !list.includes(formatted)) {
+          list.push(formatted);
         }
       }
     }
@@ -95,7 +97,6 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideCycle, setSlideCycle] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [hasCompletedCycle, setHasCompletedCycle] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [isExiting, setIsExiting] = useState(false);
@@ -111,7 +112,16 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
   };
 
   const SLIDE_DURATION = 5000; // 5 seconds per photo slide as requested
-  const TICK_INTERVAL = 50;
+
+  // Preload upcoming slides so transitions never stutter while decoding remote images
+  useEffect(() => {
+    photos.forEach((src) => {
+      if (!src) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }, [photos]);
 
   // Trigger F0034 frame display for exactly 10,000ms (10 seconds) when Photo 2 (index 1) is reached
   useEffect(() => {
@@ -134,7 +144,6 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
   }, []);
 
   const handleNext = useCallback(() => {
-    setProgress(0);
     setCurrentIndex((prev) => {
       if (prev >= photos.length - 1) {
         setHasCompletedCycle(true);
@@ -146,25 +155,17 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
   }, [photos.length]);
 
   const handlePrev = useCallback(() => {
-    setProgress(0);
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : photos.length - 1));
   }, [photos.length]);
 
-  // Smooth progress ticker
+  // Single timer per slide (avoids 20fps React re-renders during Ken Burns animation)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((prev) => Math.min(100, prev + (TICK_INTERVAL / SLIDE_DURATION) * 100));
-    }, TICK_INTERVAL);
-
-    return () => clearInterval(timer);
-  }, [currentIndex]);
-
-  // Advance to next slide when progress hits 100% (loops indefinitely until Skip is clicked)
-  useEffect(() => {
-    if (progress >= 100) {
+    const timer = setTimeout(() => {
       handleNext();
-    }
-  }, [progress, handleNext]);
+    }, SLIDE_DURATION);
+
+    return () => clearTimeout(timer);
+  }, [currentIndex, slideCycle, handleNext]);
 
   // Touch swipe handling for mobile devices
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -212,27 +213,21 @@ export const WeddingGallerySlideshow: React.FC<WeddingGallerySlideshowProps> = (
       onTouchEnd={handleTouchEnd}
       onClick={handleScreenClick}
     >
-      {/* Dynamic blurred ambient background layer to prevent letterboxing with 90% opacity/dimming */}
-      <div 
-        className="absolute inset-0 w-full h-full bg-cover bg-center filter blur-2xl opacity-90 scale-110 pointer-events-none transition-all duration-1000 ease-in-out"
-        style={{ backgroundImage: `url(${currentPhoto})` }}
-      />
-      <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-
       {/* 100% Full-Screen Portrait Photo with Dynamic Ken Burns Zoom In/Out Motion */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-        <AnimatePresence initial={false} mode="popLayout">
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none bg-black">
+        <AnimatePresence initial={false} mode="sync">
           <motion.div
             key={`slide-${slideCycle}-${currentIndex}`}
             initial={currentVariant.initial}
             animate={currentVariant.animate}
             exit={currentVariant.exit}
             transition={currentVariant.transition}
-            className="absolute inset-0 w-full h-full will-change-transform"
+            className="absolute inset-0 w-full h-full will-change-transform transform-gpu"
           >
             <img
               src={currentPhoto || undefined}
               alt={`${couple.groomNameKh} & ${couple.brideNameKh}`}
+              decoding="async"
               className="w-full h-full object-cover object-center"
             />
           </motion.div>

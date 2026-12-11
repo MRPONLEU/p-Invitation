@@ -45,8 +45,11 @@ import {
   ChevronRight,
   ExternalLink,
   Star,
-  Film
+  Film,
+  Crop,
+  Loader2
 } from 'lucide-react';
+import { ImageCrop916Modal, CropAspectMode } from './ImageCrop916Modal';
 
 interface AdminCoupleEditorModalProps {
   editingCouple: CoupleEvent;
@@ -96,6 +99,14 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
     onSave({ ...editingCouple, slug: cleanSlug });
   };
   const [galleryLightbox, setGalleryLightbox] = useState<string | null>(null);
+  const [cropTarget, setCropTarget] = useState<{
+    index: number;
+    url: string;
+    target: 'slideshow' | 'gallery';
+    aspectMode: CropAspectMode;
+  } | null>(null);
+  const [isImportingFolder, setIsImportingFolder] = useState(false);
+  const [folderImportStatus, setFolderImportStatus] = useState<string | null>(null);
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
 
   // Playback Preview Handler
@@ -148,9 +159,65 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
     }
   };
 
-  const handleAddGalleryPhotoByUrl = () => {
-    if (!newGalleryPhotoUrl.trim()) return;
-    const formatted = formatImageUrl(newGalleryPhotoUrl.trim());
+  const handleAddGalleryPhotoByUrl = async () => {
+    const trimmed = newGalleryPhotoUrl.trim();
+    if (!trimmed) return;
+    setFolderImportStatus(null);
+
+    // Check if it's a Google Drive Folder link
+    if (trimmed.includes('drive.google.com') && trimmed.includes('/folders/')) {
+      setIsImportingFolder(true);
+      try {
+        const res = await fetch(`/api/drive-folder?url=${encodeURIComponent(trimmed)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          setFolderImportStatus(
+            lang === 'km'
+              ? `បរាជ័យ៖ ${data?.error || 'មិនអាចអាន Folder បានទេ (សូមប្រាកដថា Folder បើកជា Public)'}`
+              : `Failed: ${data?.error || 'Unable to read folder'}`
+          );
+          return;
+        }
+        const files: { url: string }[] = Array.isArray(data?.files) ? data.files : [];
+        if (files.length === 0) {
+          setFolderImportStatus(
+            lang === 'km'
+              ? 'រកមិនឃើញរូបភាពក្នុង Folder នេះទេ (សូមពិនិត្យថា Folder បើកសិទ្ធិ Anyone with the link)'
+              : 'No images found in this folder (make sure it is shared publicly).'
+          );
+          return;
+        }
+
+        let addedCount = 0;
+        setEditingCouple(prev => {
+          if (!prev) return null;
+          const existing = prev.galleryPhotos || [];
+          const newUrls = files.map(f => f.url).filter(u => !existing.includes(u));
+          addedCount = newUrls.length;
+          return {
+            ...prev,
+            galleryPhotos: [...existing, ...newUrls]
+          };
+        });
+        setNewGalleryPhotoUrl('');
+        setFolderImportStatus(
+          lang === 'km'
+            ? `បាននាំចូលរូបភាពចំនួន ${addedCount || files.length} សន្លឹកពី Folder ដោយជោគជ័យ!`
+            : `Imported ${addedCount || files.length} photos from folder!`
+        );
+      } catch {
+        setFolderImportStatus(
+          lang === 'km'
+            ? 'មានបញ្ហាក្នុងការទាញយករូបភាពពី Google Drive Folder'
+            : 'Error importing from Google Drive folder'
+        );
+      } finally {
+        setIsImportingFolder(false);
+      }
+      return;
+    }
+
+    const formatted = formatImageUrl(trimmed);
     setEditingCouple(prev => {
       if (!prev) return null;
       return {
@@ -166,9 +233,19 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
       if (!prev) return null;
       const updated = [...(prev.galleryPhotos || [])];
       updated.splice(index, 1);
+      const updatedSlideshow = prev.slideshowPhotos ? [...prev.slideshowPhotos] : undefined;
+      if (updatedSlideshow) {
+        updatedSlideshow.splice(index, 1);
+      }
+      const updatedOriginals = prev.originalGalleryPhotos ? [...prev.originalGalleryPhotos] : undefined;
+      if (updatedOriginals) {
+        updatedOriginals.splice(index, 1);
+      }
       return {
         ...prev,
-        galleryPhotos: updated
+        galleryPhotos: updated,
+        slideshowPhotos: updatedSlideshow,
+        originalGalleryPhotos: updatedOriginals
       };
     });
   };
@@ -182,9 +259,21 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
       const temp = updated[index];
       updated[index] = updated[targetIndex];
       updated[targetIndex] = temp;
+
+      const swapAt = (arr?: string[]) => {
+        if (!arr || arr.length <= Math.max(index, targetIndex)) return arr;
+        const copy = [...arr];
+        const t = copy[index];
+        copy[index] = copy[targetIndex];
+        copy[targetIndex] = t;
+        return copy;
+      };
+
       return {
         ...prev,
-        galleryPhotos: updated
+        galleryPhotos: updated,
+        slideshowPhotos: swapAt(prev.slideshowPhotos),
+        originalGalleryPhotos: swapAt(prev.originalGalleryPhotos)
       };
     });
   };
@@ -1524,28 +1613,47 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
                   </div>
                 </div>
 
-                {/* Add Photo by URL */}
-                <div className="flex items-center gap-2">
-                  <input
-                    type="url"
-                    placeholder="https://... ឬ Dropbox / Google Drive link"
-                    value={newGalleryPhotoUrl}
-                    onChange={(e) => setNewGalleryPhotoUrl(e.target.value)}
-                    className="flex-1 px-3 py-1.5 text-xs bg-white border border-gray-300 rounded-xl"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddGalleryPhotoByUrl}
-                    className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-[#8C6D1F] text-xs font-medium rounded-xl flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{lang === 'km' ? 'បន្ថែម URL' : 'Add URL'}</span>
-                  </button>
+                {/* Add Photo by URL or Google Drive Folder Link */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="url"
+                      placeholder={lang === 'km' ? 'https://... ឬ Link រូប / Google Drive Folder' : 'https://... image or Google Drive Folder link'}
+                      value={newGalleryPhotoUrl}
+                      onChange={(e) => setNewGalleryPhotoUrl(e.target.value)}
+                      className="flex-1 px-3 py-1.5 text-xs bg-white border border-gray-300 rounded-xl"
+                    />
+                    <button
+                      type="button"
+                      disabled={isImportingFolder}
+                      onClick={handleAddGalleryPhotoByUrl}
+                      className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 disabled:opacity-60 text-[#8C6D1F] text-xs font-medium rounded-xl flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      {isImportingFolder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                      <span>{isImportingFolder ? (lang === 'km' ? 'កំពុងទាញ...' : 'Importing...') : (lang === 'km' ? 'បន្ថែម URL / Folder' : 'Add URL / Folder')}</span>
+                    </button>
+                  </div>
+                  {folderImportStatus && (
+                    <p className="text-[11px] text-[#8C6D1F] bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1">
+                      {folderImportStatus}
+                    </p>
+                  )}
                 </div>
 
                 {/* Gallery Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 pt-2">
-                  {(editingCouple.galleryPhotos || []).map((photo, index) => (
+                  {(editingCouple.galleryPhotos || []).map((photo, index, arr) => {
+                    const row = Math.floor(index / 2);
+                    const isLeft = index % 2 === 0;
+                    const isLoneLast = index === arr.length - 1 && isLeft;
+                    const galleryMode: CropAspectMode = isLoneLast
+                      ? 'gallery-full'
+                      : row % 2 === 0
+                      ? (isLeft ? 'gallery-narrow' : 'gallery-wide')
+                      : (isLeft ? 'gallery-wide' : 'gallery-narrow');
+                    const hasSlideshowCrop = Boolean(editingCouple.slideshowPhotos?.[index]);
+
+                    return (
                     <div key={index} className="relative group rounded-xl overflow-hidden border border-gray-200 bg-white shadow-2xs aspect-square">
                       <img 
                         src={formatImageUrl(photo)} 
@@ -1554,8 +1662,43 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
                         onClick={() => setGalleryLightbox(formatImageUrl(photo) || photo)}
                         onError={(e) => handleImageError(e)}
                       />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-1.5">
-                        <div className="flex justify-end">
+                      {hasSlideshowCrop && (
+                        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-medium pointer-events-none shadow-xs">
+                          9:16 ✓
+                        </span>
+                      )}
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-1.5">
+                        <div className="flex justify-between items-start gap-1">
+                          <div className="flex flex-col gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setCropTarget({
+                                index,
+                                url: formatImageUrl(editingCouple.slideshowPhotos?.[index] || photo) || photo,
+                                target: 'slideshow',
+                                aspectMode: '9:16'
+                              })}
+                              className="px-1.5 py-0.5 bg-[#D4AF37] hover:bg-[#B8962D] text-white rounded-md text-[10px] font-medium flex items-center gap-0.5 cursor-pointer shadow-xs"
+                              title={lang === 'km' ? 'កាត់រូបសម្រាប់ Slideshow (9:16)' : 'Crop for Slideshow (9:16)'}
+                            >
+                              <Crop className="w-2.5 h-2.5" />
+                              <span>Slide 9:16</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCropTarget({
+                                index,
+                                url: formatImageUrl(editingCouple.originalGalleryPhotos?.[index] || photo) || photo,
+                                target: 'gallery',
+                                aspectMode: galleryMode
+                              })}
+                              className="px-1.5 py-0.5 bg-purple-600 hover:bg-purple-700 text-white rounded-md text-[10px] font-medium flex items-center gap-0.5 cursor-pointer shadow-xs"
+                              title={lang === 'km' ? 'កាត់រូបសម្រាប់វិចិត្រសាល' : 'Crop for Gallery'}
+                            >
+                              <Crop className="w-2.5 h-2.5" />
+                              <span>{lang === 'km' ? 'វិចិត្រសាល' : 'Gallery'}</span>
+                            </button>
+                          </div>
                           <button
                             type="button"
                             onClick={() => handleDeleteGalleryPhoto(index)}
@@ -1587,7 +1730,8 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
 
                   {(editingCouple.galleryPhotos || []).length === 0 && (
                     <div className="col-span-full py-8 text-center text-gray-400 text-xs bg-white rounded-xl border border-dashed border-gray-300">
@@ -1907,6 +2051,56 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Slideshow / Gallery Image Cropper Modal */}
+      <ImageCrop916Modal
+        isOpen={Boolean(cropTarget)}
+        imageUrl={cropTarget?.url || ''}
+        aspectMode={cropTarget?.aspectMode || '9:16'}
+        lang={lang}
+        onSave={(croppedDataUrl) => {
+          if (!cropTarget) return;
+          setEditingCouple(prev => {
+            if (!prev) return null;
+            const galleryList = prev.galleryPhotos || [];
+            const nextOriginals = prev.originalGalleryPhotos
+              ? [...prev.originalGalleryPhotos]
+              : [...galleryList];
+            while (nextOriginals.length < galleryList.length) {
+              nextOriginals.push(galleryList[nextOriginals.length] || '');
+            }
+
+            const nextSlideshow = prev.slideshowPhotos
+              ? [...prev.slideshowPhotos]
+              : [...nextOriginals];
+            while (nextSlideshow.length < galleryList.length) {
+              nextSlideshow.push(nextOriginals[nextSlideshow.length] || galleryList[nextSlideshow.length] || '');
+            }
+
+            if (cropTarget.target === 'slideshow') {
+              nextSlideshow[cropTarget.index] = croppedDataUrl;
+              return { ...prev, slideshowPhotos: nextSlideshow, originalGalleryPhotos: nextOriginals };
+            }
+
+            // Preserve original photo in originalGalleryPhotos & slideshowPhotos before overwriting galleryPhotos[index]
+            if (!nextOriginals[cropTarget.index] && galleryList[cropTarget.index]) {
+              nextOriginals[cropTarget.index] = galleryList[cropTarget.index];
+            }
+            if (!nextSlideshow[cropTarget.index] && nextOriginals[cropTarget.index]) {
+              nextSlideshow[cropTarget.index] = nextOriginals[cropTarget.index];
+            }
+            const updatedGallery = [...galleryList];
+            updatedGallery[cropTarget.index] = croppedDataUrl;
+            return {
+              ...prev,
+              galleryPhotos: updatedGallery,
+              slideshowPhotos: nextSlideshow,
+              originalGalleryPhotos: nextOriginals
+            };
+          });
+        }}
+        onClose={() => setCropTarget(null)}
+      />
 
       {/* Lightbox for Gallery Photo in Modal */}
       {galleryLightbox && (

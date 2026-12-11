@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import https from 'node:https';
 import http from 'node:http';
+import { extractFolderId, listDriveFolderImages } from './api/drive-folder';
 
 function videoProxyPlugin(): Plugin {
   const handleProxy = (req: any, res: any) => {
@@ -91,15 +92,39 @@ function videoProxyPlugin(): Plugin {
     }
   };
 
+  const handleDriveFolder = async (req: any, res: any) => {
+    try {
+      const parsedUrl = new URL(req.url || '', 'http://localhost:3000');
+      const folderUrl = (parsedUrl.searchParams.get('url') || '').trim();
+      const folderId = extractFolderId(folderUrl);
+      if (!folderId) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ error: 'Invalid Google Drive folder link' }));
+        return;
+      }
+      const files = await listDriveFolderImages(folderId);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ folderId, files }));
+    } catch (err: any) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: err?.message || 'Failed to read Google Drive folder' }));
+    }
+  };
+
   return {
     name: 'video-proxy',
     configureServer(server) {
       server.middlewares.use('/api/video-proxy', handleProxy);
       server.middlewares.use('/api/image-proxy', handleProxy);
+      server.middlewares.use('/api/drive-folder', handleDriveFolder);
     },
     configurePreviewServer(server) {
       server.middlewares.use('/api/video-proxy', handleProxy);
       server.middlewares.use('/api/image-proxy', handleProxy);
+      server.middlewares.use('/api/drive-folder', handleDriveFolder);
     }
   };
 }

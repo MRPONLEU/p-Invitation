@@ -193,17 +193,9 @@ export const CoupleDashboard: React.FC<CoupleDashboardProps> = ({
     return getGuestInvitationUrl(couple.id, guestCode);
   };
 
-  // Build polite invitation message according to requested format (no image)
-  const formatInvitationShareMessage = (recipientName: string, inviteLink: string) => {
-    const groom = couple.groomNameKh || '';
-    const bride = couple.brideNameKh || '';
-    const weddingDateText = couple.weddingDateKh || couple.weddingDate || 'ថ្ងៃទី xx ខែxx ឆ្នាំ២០xx';
-    const venueText = couple.venueNameKh || 'គេហដ្ឋានខាងស្រី';
-
-    return `យើងខ្ញុំ កូនប្រុស ${groom} & កូនស្រី ${bride} មានកិត្តិយសសូមគោរពអញ្ជើញ ${recipientName} ដើម្បីចូលរួមកម្មវិធីអាពាហ៍ពិពាហ៍ របស់យើងខ្ញុំនៅ${weddingDateText} ស្ថិតនៅ${venueText}។ យើងខ្ញុំសង្ឃឹមថាលោកអ្នកនឹងអញ្ជើញចូលរួម សូមអរគុណ!
-
-👉 សូមចុចតំណភ្ជាប់ខាងក្រោមដើម្បីបើកមើលសំបុត្រអញ្ជើញឌីជីថល៖
-${inviteLink}`;
+  // Copy clean invitation link so Telegram/Messenger shows only the rich Preview Card
+  const formatInvitationShareMessage = (_recipientName: string, inviteLink: string) => {
+    return inviteLink;
   };
 
   // Generate Telegram / Social polite invite message
