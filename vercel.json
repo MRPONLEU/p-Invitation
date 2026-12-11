@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/c/:id",
+      "destination": "/api/og?id=:id"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
