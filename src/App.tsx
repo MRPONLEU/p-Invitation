@@ -399,11 +399,12 @@ export default function App() {
     const editParam = searchParams.get('edit') || searchParams.get('manage');
     const viewParam = searchParams.get('view');
 
-    // Check pathname (e.g. /c/couple_368, /couple/couple_368, /manage/couple_368, /admin)
+    // Check pathname (e.g. /c/couple_368, /c/n2x9z8w/468, /couple/couple_368, /admin)
     const pathname = window.location.pathname;
     if (pathname.startsWith('/c/')) {
-      const pathSlug = pathname.replace('/c/', '').split('/')[0];
-      if (pathSlug) coupleSlug = decodeURIComponent(pathSlug);
+      const cParts = pathname.replace('/c/', '').split('/').filter(Boolean);
+      if (cParts[0]) coupleSlug = decodeURIComponent(cParts[0]);
+      if (cParts[1] && !guestParam) guestParam = decodeURIComponent(cParts[1]);
     }
 
     let pathCoupleId = '';
@@ -422,11 +423,20 @@ export default function App() {
       const decoded = decodeURIComponent(target).trim().toLowerCase();
       const cleanTarget = decoded.replace(/[-_\s]/g, '');
 
-      // 1. Direct ID match first (100% exact & unique!)
+      // 1. Direct ID match first (including short numeric & base36 couple_ IDs)
+      const candidates = [decoded];
+      if (/^\d+$/.test(decoded)) {
+        candidates.push(`couple_${decoded}`);
+      } else if (/^[0-9a-z]{5,12}$/i.test(decoded)) {
+        const parsedNum = parseInt(decoded, 36);
+        if (Number.isSafeInteger(parsedNum) && parsedNum > 0) {
+          candidates.push(`couple_${parsedNum}`);
+        }
+      }
       const byId = currentCouples.find(c => {
         const cId = (c.id || '').trim().toLowerCase();
         const cIdClean = cId.replace(/[-_\s]/g, '');
-        return cId === decoded || cIdClean === cleanTarget;
+        return candidates.includes(cId) || candidates.some(cand => cand.replace(/[-_\s]/g, '') === cIdClean);
       });
       if (byId) return byId;
 

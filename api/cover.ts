@@ -2,10 +2,24 @@ const PROJECT_ID = 'local-marker-0hl8x';
 const DATABASE_ID = 'ai-studio-remixponleueinvi-1f163072-b234-4cc8-b058-2bf71658a4a6';
 
 async function fetchCoupleDoc(id: string): Promise<any | null> {
-  const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/couples/${encodeURIComponent(id)}`;
-  const res = await fetch(docUrl);
-  if (res.ok) {
-    return await res.json();
+  const candidates = [id];
+  if (!id.startsWith('couple_')) {
+    if (/^\d+$/.test(id)) {
+      candidates.push(`couple_${id}`);
+    } else if (/^[0-9a-z]{5,12}$/i.test(id)) {
+      const parsed = parseInt(id, 36);
+      if (Number.isSafeInteger(parsed) && parsed > 0) {
+        candidates.push(`couple_${parsed}`);
+      }
+    }
+  }
+
+  for (const cand of candidates) {
+    const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/couples/${encodeURIComponent(cand)}`;
+    const res = await fetch(docUrl);
+    if (res.ok) {
+      return await res.json();
+    }
   }
 
   // Fallback: query by slug

@@ -89,15 +89,32 @@ export function getAdminPortalUrl(): string {
 }
 
 /**
- * Generate full guest invitation link using unique Couple ID (or slug)
+ * Encode couple ID into shortest reversible identifier (e.g. couple_1791966978428 -> n2x9z8w)
+ */
+export function encodeShortCoupleId(coupleIdOrSlug: string): string {
+  const clean = (coupleIdOrSlug || '').trim();
+  const numMatch = clean.match(/^couple_(\d+)$/);
+  if (numMatch && numMatch[1]) {
+    const num = Number(numMatch[1]);
+    if (Number.isSafeInteger(num)) {
+      return num <= 99999 ? numMatch[1] : num.toString(36);
+    }
+    return numMatch[1];
+  }
+  return clean;
+}
+
+/**
+ * Generate full guest invitation link using shortest unique Couple ID & Guest Code
  */
 export function getGuestInvitationUrl(coupleIdOrSlug: string, guestCode?: string): string {
   const base = getAppBaseUrl();
-  const cleanId = encodeURIComponent((coupleIdOrSlug || '').trim());
+  const shortId = encodeURIComponent(encodeShortCoupleId(coupleIdOrSlug));
   if (guestCode) {
-    return `${base}/c/${cleanId}?guest=${encodeURIComponent(guestCode.trim())}`;
+    const shortGuest = encodeURIComponent(guestCode.trim());
+    return `${base}/c/${shortId}/${shortGuest}`;
   }
-  return `${base}/c/${cleanId}`;
+  return `${base}/c/${shortId}`;
 }
 
 /**

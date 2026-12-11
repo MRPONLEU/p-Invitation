@@ -11,10 +11,24 @@ function escapeHtml(str: string): string {
 
 async function fetchCoupleDoc(id: string): Promise<any | null> {
   try {
-    const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/couples/${encodeURIComponent(id)}`;
-    const res = await fetch(docUrl);
-    if (res.ok) {
-      return await res.json();
+    const candidates = [id];
+    if (!id.startsWith('couple_')) {
+      if (/^\d+$/.test(id)) {
+        candidates.push(`couple_${id}`);
+      } else if (/^[0-9a-z]{5,12}$/i.test(id)) {
+        const parsed = parseInt(id, 36);
+        if (Number.isSafeInteger(parsed) && parsed > 0) {
+          candidates.push(`couple_${parsed}`);
+        }
+      }
+    }
+
+    for (const cand of candidates) {
+      const docUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents/couples/${encodeURIComponent(cand)}`;
+      const res = await fetch(docUrl);
+      if (res.ok) {
+        return await res.json();
+      }
     }
 
     // Fallback: query by slug
@@ -87,7 +101,8 @@ export default async function handler(req: any, res: any) {
       if (guestCode && Array.isArray(fields.guests?.arrayValue?.values)) {
         const matchedGuest = fields.guests.arrayValue.values.find((item: any) => {
           const gFields = item?.mapValue?.fields;
-          return gFields?.code?.stringValue === guestCode;
+          const code = gFields?.code?.stringValue || '';
+          return code === guestCode || code.split('-').pop() === guestCode;
         })?.mapValue?.fields;
         if (matchedGuest) {
           const gTitle = matchedGuest.titleKh?.stringValue || '';

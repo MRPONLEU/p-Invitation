@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/c/:id/:guest",
+      "destination": "/api/og?id=:id&guest=:guest"
+    },
+    {
       "source": "/c/:id",
       "destination": "/api/og?id=:id"
     },

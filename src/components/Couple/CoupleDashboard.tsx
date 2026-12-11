@@ -188,9 +188,13 @@ export const CoupleDashboard: React.FC<CoupleDashboardProps> = ({
     }, 2800);
   };
 
-  // Generate Personalized Invitation Link for a guest
+  // Generate Shortest Personalized Invitation Link for a guest
   const getGuestInviteLink = (guestCode: string) => {
-    return getGuestInvitationUrl(couple.id, guestCode);
+    const suffix = guestCode.includes('-') ? (guestCode.split('-').pop() || guestCode) : guestCode;
+    const isSuffixUnique =
+      suffix.length >= 2 &&
+      (couple.guests || []).filter((g) => (g.code || '').split('-').pop() === suffix).length === 1;
+    return getGuestInvitationUrl(couple.id, isSuffixUnique ? suffix : guestCode);
   };
 
   // Copy clean invitation link so Telegram/Messenger shows only the rich Preview Card

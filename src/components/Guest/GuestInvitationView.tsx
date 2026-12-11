@@ -301,8 +301,10 @@ export const GuestInvitationView: React.FC<GuestInvitationViewProps> = ({
   const [rsvpMessage, setRsvpMessage] = useState<string>('');
   const [rsvpSubmitted, setRsvpSubmitted] = useState<boolean>(false);
 
-  // Find personalized guest if code exists
-  const currentGuest = (couple.guests || []).find(g => g.code === guestCode);
+  // Find personalized guest if code exists (supports full code or short suffix)
+  const currentGuest = (couple.guests || []).find(
+    g => g.code === guestCode || (guestCode && (g.code || '').split('-').pop() === guestCode)
+  );
 
   useEffect(() => {
     if (currentGuest) {
