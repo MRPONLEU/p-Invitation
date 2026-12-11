@@ -16,6 +16,32 @@ async function fetchCoupleDoc(id: string): Promise<any | null> {
     if (res.ok) {
       return await res.json();
     }
+
+    // Fallback: query by slug
+    const queryUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${DATABASE_ID}/documents:runQuery`;
+    const qRes = await fetch(queryUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'couples' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'slug' },
+              op: 'EQUAL',
+              value: { stringValue: id }
+            }
+          },
+          limit: 1
+        }
+      })
+    });
+    if (qRes.ok) {
+      const rows = await qRes.json();
+      if (Array.isArray(rows) && rows[0]?.document) {
+        return rows[0].document;
+      }
+    }
   } catch {
     // ignore
   }
@@ -96,10 +122,18 @@ export default async function handler(req: any, res: any) {
         .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i, `$1${safeTitle}$2`)
         .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${safeDesc}$2`);
 
+      const canonicalUrl = guestCode
+        ? `${baseUrl}/c/${encodeURIComponent(id)}?guest=${encodeURIComponent(guestCode)}`
+        : `${baseUrl}/c/${encodeURIComponent(id)}`;
+      const safeCanonical = escapeHtml(canonicalUrl);
+
       if (ogImageUrl) {
         const safeImg = escapeHtml(ogImageUrl);
-        const imageTags = `\n    <meta property="og:image" content="${safeImg}" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:image" content="${safeImg}" />`;
+        const imageTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="eInvite Wedding" />\n    <meta property="og:image" content="${safeImg}" />\n    <meta property="og:image:secure_url" content="${safeImg}" />\n    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:image" content="${safeImg}" />`;
         html = html.replace('</head>', `${imageTags}\n  </head>`);
+      } else {
+        const urlTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="eInvite Wedding" />`;
+        html = html.replace('</head>', `${urlTags}\n  </head>`);
       }
     }
   }
