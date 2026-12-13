@@ -144,10 +144,10 @@ export default async function handler(req: any, res: any) {
 
       if (ogImageUrl) {
         const safeImg = escapeHtml(ogImageUrl);
-        const imageTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="eInvite Wedding" />\n    <meta property="og:image" content="${safeImg}" />\n    <meta property="og:image:secure_url" content="${safeImg}" />\n    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:image" content="${safeImg}" />`;
+        const imageTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="P-INVITATION" />\n    <meta property="og:image" content="${safeImg}" />\n    <meta property="og:image:secure_url" content="${safeImg}" />\n    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:image" content="${safeImg}" />`;
         html = html.replace('</head>', `${imageTags}\n  </head>`);
       } else {
-        const urlTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="eInvite Wedding" />`;
+        const urlTags = `\n    <meta property="og:url" content="${safeCanonical}" />\n    <meta property="og:site_name" content="P-INVITATION" />`;
         html = html.replace('</head>', `${urlTags}\n  </head>`);
       }
     }

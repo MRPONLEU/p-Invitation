@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { formatImageUrl } from '../utils/imageHelper';
 import { toggleAppFullscreen } from '../utils/fullscreen';
+import appIcon from '../assets/images/app-icon.png';
 
 interface NavbarProps {
   currentView: 'admin' | 'couple' | 'guest';
@@ -107,22 +108,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="flex items-center gap-2.5 select-none cursor-pointer group"
           >
-            <div 
-              style={{
-                backgroundColor: '#FF1B6B',
-                backgroundImage: 'linear-gradient(135deg, #FF0055 0%, #FF1B6B 50%, #FF4585 100%)',
-                color: '#ffffff'
-              }}
-              className="w-9 h-9 rounded-xl bg-[#FF1B6B] bg-gradient-to-tr from-[#FF0055] via-[#FF1B6B] to-[#FF4585] flex items-center justify-center text-[#ffffff] shadow-sm shadow-pink-500/20 shrink-0 group-hover:scale-105 transition-transform"
-            >
-              <span className="font-serif-luxury font-normal text-base italic tracking-tighter text-white" style={{ color: '#ffffff' }}>eI</span>
-            </div>
+            <img
+              src={appIcon}
+              alt="eInvite Icon"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 group-hover:scale-105 transition-transform"
+            />
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 leading-none">
                 <span className="text-base font-normal text-gray-900 tracking-tight">{activeTabTitle}</span>
                 <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-pink-50 text-[#FF1B6B] font-normal border border-pink-100/60">{portalBadge}</span>
               </div>
-              <span className="text-[10px] text-gray-400 font-medium leading-tight mt-0.5">eInvite • ធៀបការឌីជីថល</span>
+              <span className="text-[10px] text-gray-400 font-medium leading-tight mt-0.5">P-INVITATION • ធៀបការឌីជីថល</span>
             </div>
           </div>
         </div>

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { AdminUserState, AUTHORIZED_ADMIN_EMAIL } from '../lib/adminAuth';
 import { requestAppFullscreen } from '../utils/fullscreen';
+import appIcon from '../assets/images/app-icon.png';
 
 interface SidebarProps {
   currentView: 'admin' | 'couple' | 'guest';
@@ -111,20 +112,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="p-5 flex items-center gap-3.5 border-b border-[#1A2644] cursor-pointer hover:bg-white/5 transition-colors group"
           title={currentView === 'couple' ? 'ផ្ទាំងគ្រប់គ្រងអាពាហ៍ពិពាហ៍' : 'ចុចដើម្បីទៅកាន់ផ្ទាំង Admin'}
         >
-          <div 
-            style={{
-              backgroundColor: '#FF1B6B',
-              backgroundImage: 'linear-gradient(135deg, #FF0055 0%, #FF1B6B 50%, #FF4585 100%)',
-              color: '#ffffff'
-            }}
-            className="w-11 h-11 rounded-2xl bg-[#FF1B6B] bg-gradient-to-tr from-[#FF0055] via-[#FF1B6B] to-[#FF4585] flex items-center justify-center text-white shadow-lg shadow-pink-900/40 shrink-0"
-          >
-            <span className="font-serif-luxury font-normal text-xl italic tracking-tighter text-white" style={{ color: '#ffffff' }}>eI</span>
-          </div>
+          <img
+            src={appIcon}
+            alt="eInvite Icon"
+            className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
+          />
           <div className="overflow-hidden flex-1">
             <div className="flex items-center gap-1.5">
               <h1 className="text-lg font-normal text-white tracking-tight leading-none truncate">
-                {currentView === 'admin' ? 'eInvite Admin' : 'eInvite Wedding'}
+                {currentView === 'admin' ? 'P-INVITATION' : 'P-INVITATION'}
               </h1>
             </div>
             <p className="text-[11px] text-slate-400 mt-1 font-medium truncate">
@@ -155,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   id="sidebar-couple-tab-overview"
                   onClick={() => handleNavClick('couple', undefined, 'overview')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                     activeCoupleTab === 'overview'
                       ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -174,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   id="sidebar-couple-tab-template"
                   onClick={() => handleNavClick('couple', undefined, 'template')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                     activeCoupleTab === 'template'
                       ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -190,7 +186,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   id="sidebar-couple-tab-settings"
                   onClick={() => handleNavClick('couple', undefined, 'settings')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                     activeCoupleTab === 'settings'
                       ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -206,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   id="sidebar-couple-tab-guests"
                   onClick={() => handleNavClick('couple', undefined, 'guests')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                     activeCoupleTab === 'guests'
                       ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -229,7 +225,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   id="sidebar-couple-tab-wishes"
                   onClick={() => handleNavClick('couple', undefined, 'wishes')}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                     activeCoupleTab === 'wishes'
                       ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -270,7 +266,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 id="sidebar-nav-dashboard"
                 onClick={() => handleNavClick('admin', 'overview')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-normal transition-all cursor-pointer ${
                   currentView === 'admin' && adminActiveSection === 'overview'
                     ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -284,7 +280,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 id="sidebar-nav-templates"
                 onClick={() => handleNavClick('admin', 'templates')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-normal transition-all cursor-pointer ${
                   currentView === 'admin' && adminActiveSection === 'templates'
                     ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -298,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 id="sidebar-nav-couples"
                 onClick={() => handleNavClick('admin', 'couples')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-normal transition-all cursor-pointer ${
                   currentView === 'admin' && adminActiveSection === 'couples'
                     ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -312,7 +308,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 id="sidebar-nav-footer"
                 onClick={() => handleNavClick('admin', 'footer')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-normal transition-all cursor-pointer ${
                   currentView === 'admin' && adminActiveSection === 'footer'
                     ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -326,7 +322,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 id="sidebar-nav-music"
                 onClick={() => handleNavClick('admin', 'music')}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-normal transition-all ${
+                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-normal transition-all ${
                   currentView === 'admin' && adminActiveSection === 'music'
                     ? 'bg-[#FF1B6B] text-white shadow-md shadow-pink-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
