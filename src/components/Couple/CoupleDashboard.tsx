@@ -1094,6 +1094,25 @@ export const CoupleDashboard: React.FC<CoupleDashboardProps> = ({
                 </select>
               </div>
 
+              {/* Gallery Display Layout Selection */}
+              <div className="p-4 rounded-2xl border border-gray-200 bg-[#FAF9F6] space-y-2">
+                <div className="font-normal text-xs text-gray-900 flex items-center justify-between">
+                  <span>{lang === 'km' ? 'ទម្រង់បង្ហាញរូបភាព (Gallery Layout)' : 'Gallery Display Layout'}</span>
+                  <span className="text-[10px] text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded font-normal">ថ្មី</span>
+                </div>
+                <select
+                  value={couple.customTheme.galleryLayout || 'grid'}
+                  onChange={(e) => updateCouple(prev => ({
+                    ...prev,
+                    customTheme: { ...prev.customTheme, galleryLayout: e.target.value as 'grid' | 'coverflow' }
+                  }))}
+                  className="w-full text-xs p-1.5 border border-gray-300 rounded-lg bg-white font-battambang"
+                >
+                  <option value="grid">តារាងក្រឡា (Grid 2 ជួរ)</option>
+                  <option value="coverflow">កាតរំកិលបណ្ដាក់គ្នា (3D Coverflow)</option>
+                </select>
+              </div>
+
             </div>
           </div>
 

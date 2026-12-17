@@ -146,6 +146,7 @@ export interface CoupleEvent {
     backgroundVideoUrl?: string;
     transitionVideoUrl?: string;
     textScale?: number; // 90 to 150 (%)
+    galleryLayout?: 'grid' | 'coverflow';
   };
 
   // Media

@@ -1699,6 +1699,61 @@ export const WeddingDetailsEditor: React.FC<WeddingDetailsEditorProps> = ({
             </label>
           </div>
 
+          {/* Gallery Display Layout Selector */}
+          <div className="p-4 rounded-2xl bg-white border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-base">🖼️</span>
+                <h4 className="text-xs sm:text-sm font-semibold text-gray-900 font-khmer-title">
+                  {lang === 'km' ? 'ទម្រង់បង្ហាញកម្រងរូបភាព (Gallery Layout)' : 'Gallery Display Layout'}
+                </h4>
+              </div>
+              <p className="text-[11px] text-gray-600 font-battambang leading-relaxed">
+                {lang === 'km'
+                  ? 'ជ្រើសរើសទម្រង់បង្ហាញរូបភាពក្នុងទំព័រធៀប៖ ជាតារាងក្រឡា (Grid) ឬ ជាកាតរំកិលបណ្ដាក់គ្នា (3D Coverflow)'
+                  : 'Choose how your photo gallery displays on the invitation: staggered grid or 3D coverflow carousel.'}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 shrink-0 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  updateCouple(prev => ({
+                    ...prev,
+                    customTheme: { ...prev.customTheme, galleryLayout: 'grid' }
+                  }));
+                  showSavedAlert();
+                }}
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  (couple.customTheme?.galleryLayout || 'grid') === 'grid'
+                    ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#8C6D1F] shadow-2xs'
+                    : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span>▦</span>
+                <span>{lang === 'km' ? 'តារាង (Grid)' : 'Grid'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  updateCouple(prev => ({
+                    ...prev,
+                    customTheme: { ...prev.customTheme, galleryLayout: 'coverflow' }
+                  }));
+                  showSavedAlert();
+                }}
+                className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  couple.customTheme?.galleryLayout === 'coverflow'
+                    ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#8C6D1F] shadow-2xs'
+                    : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span>🃏</span>
+                <span>{lang === 'km' ? 'រំកិល (Coverflow)' : 'Coverflow'}</span>
+              </button>
+            </div>
+          </div>
+
           {/* Add Image by URL Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-3 bg-[#FAF9F6] rounded-2xl border border-gray-200">
             <div className="flex items-center gap-2 flex-1 px-2">
@@ -1772,6 +1827,7 @@ export const WeddingDetailsEditor: React.FC<WeddingDetailsEditorProps> = ({
                       <img 
                         src={photo} 
                         alt={`Gallery ${index + 1}`} 
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       

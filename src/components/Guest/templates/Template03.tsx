@@ -60,8 +60,8 @@ export const TemplateNewCustom: React.FC<TemplateNewCustomProps> = ({
           {/* Couple Names Section - Positioned at the bottom next to scroll indicator */}
           <div className="flex flex-col items-center gap-1 animate-smooth-fade-up" style={{ marginTop: '0px', marginBottom: '29px' }}>
             <h2 
-              className="text-2xl sm:text-3xl md:text-4xl font-khmer-title font-normal text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] leading-relaxed"
-              style={{ marginLeft: '0px', paddingLeft: '0px', paddingBottom: '-2px', fontSize: '26.179px' }}
+              className="text-2xl sm:text-3xl md:text-4xl font-khmer-title font-normal animate-text-shimmer py-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] leading-relaxed"
+              style={{ marginLeft: '0px', paddingLeft: '0px', fontSize: '26.179px' }}
             >
               {couple.groomNameKh} & {couple.brideNameKh}
             </h2>

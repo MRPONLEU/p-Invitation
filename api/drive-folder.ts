@@ -22,19 +22,22 @@ export async function listDriveFolderImages(folderId: string): Promise<{ id: str
   const results: { id: string; name: string; url: string }[] = [];
 
   // Match entry blocks in embeddedfolderview: id="entry-FILE_ID" ... flip-entry-title">NAME<
-  const entryRegex = /id="entry-([a-zA-Z0-9_-]+)"[\s\S]*?class="flip-entry-title">([^<]*)<\/div>/g;
+  const entryRegex = /id="entry-([a-zA-Z0-9_-]+)"([\s\S]*?)class="flip-entry-title">([^<]*)<\/div>/g;
   let match: RegExpExecArray | null;
   while ((match = entryRegex.exec(html)) !== null) {
     const fileId = match[1];
-    const name = (match[2] || '').trim();
+    const entryBody = match[2] || '';
+    const name = (match[3] || '').trim();
     if (!fileId || fileId === folderId || seen.has(fileId)) continue;
+    // Skip subfolders
+    if (entryBody.includes('/drive/folders/') || entryBody.includes('aria-label="Folder"')) continue;
     // Skip obvious non-image files if extension is present
     if (/\.(mp4|mov|avi|mkv|pdf|zip|rar|doc|docx|txt|mp3|wav)$/i.test(name)) continue;
     seen.add(fileId);
     results.push({
       id: fileId,
       name,
-      url: `https://lh3.googleusercontent.com/d/${fileId}`
+      url: `https://lh3.googleusercontent.com/d/${fileId}=w1600`
     });
   }
 

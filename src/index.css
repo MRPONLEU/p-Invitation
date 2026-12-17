@@ -452,6 +452,35 @@ span[class*="h-[1px]"] {
   animation: goldenShimmer 4.5s ease-in-out infinite;
 }
 
+@keyframes textShimmerSweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-text-shimmer {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.94) 36%,
+    #ffe89e 44%,
+    #ffffff 50%,
+    #ffd966 56%,
+    rgba(255, 255, 255, 0.94) 64%,
+    rgba(255, 255, 255, 0.94) 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: textShimmerSweep 3.8s linear infinite;
+  will-change: background-position;
+}
+
 @keyframes goldenRipple {
   0% {
     transform: scale(0.95);

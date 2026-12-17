@@ -53,6 +53,7 @@ export const handleImageError = (
 ) => {
   const target = e.target as HTMLImageElement;
   const currentSrc = target.src;
+  target.referrerPolicy = 'no-referrer';
   if (currentSrc.includes('lh3.googleusercontent.com/d/')) {
     const fileId = currentSrc.split('/d/')[1]?.split('=')[0]?.split('?')[0];
     if (fileId) {
@@ -64,6 +65,13 @@ export const handleImageError = (
     const fileIdMatch = currentSrc.match(/id=([a-zA-Z0-9_-]+)/);
     if (fileIdMatch && fileIdMatch[1]) {
       target.src = `https://drive.google.com/uc?export=view&id=${fileIdMatch[1]}`;
+      return;
+    }
+  }
+  if (currentSrc.includes('drive.google.com/uc?') && !currentSrc.includes('/api/image-proxy')) {
+    const fileIdMatch = currentSrc.match(/id=([a-zA-Z0-9_-]+)/);
+    if (fileIdMatch && fileIdMatch[1]) {
+      target.src = `/api/image-proxy?url=${encodeURIComponent(`https://drive.google.com/uc?export=view&id=${fileIdMatch[1]}`)}`;
       return;
     }
   }

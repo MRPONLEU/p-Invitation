@@ -1572,6 +1572,55 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
                 </label>
               </div>
 
+              {/* GALLERY LAYOUT SELECTOR (ប្ដូរទម្រង់បង្ហាញរូបភាព Gallery) */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">🖼️</span>
+                    <h4 className="text-xs sm:text-sm font-semibold text-gray-900 font-khmer-title">
+                      {lang === 'km' ? 'ទម្រង់បង្ហាញកម្រងរូបភាព (Gallery Layout)' : 'Gallery Display Layout'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-gray-500 max-w-xl">
+                    {lang === 'km'
+                      ? 'ជ្រើសរើសទម្រង់បង្ហាញរូបភាពក្នុងទំព័រធៀប៖ ជាតារាងក្រឡា (Grid) ឬ ជាកាតរំកិលបណ្ដាក់គ្នា (3D Coverflow)។'
+                      : 'Choose how the photo gallery appears on the invitation: staggered grid or 3D overlapping coverflow carousel.'}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 shrink-0 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setEditingCouple(prev => prev ? {
+                      ...prev,
+                      customTheme: { ...prev.customTheme, galleryLayout: 'grid' }
+                    } : null)}
+                    className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      (editingCouple.customTheme?.galleryLayout || 'grid') === 'grid'
+                        ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#8C6D1F] shadow-2xs'
+                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    <span>▦</span>
+                    <span>{lang === 'km' ? 'តារាង (Grid)' : 'Grid'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingCouple(prev => prev ? {
+                      ...prev,
+                      customTheme: { ...prev.customTheme, galleryLayout: 'coverflow' }
+                    } : null)}
+                    className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      editingCouple.customTheme?.galleryLayout === 'coverflow'
+                        ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#8C6D1F] shadow-2xs'
+                        : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    <span>🃏</span>
+                    <span>{lang === 'km' ? 'រំកិល (Coverflow)' : 'Coverflow'}</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Gallery Section */}
               <div className="p-5 bg-[#FAF9F6] border border-gray-200 rounded-2xl space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200/80 pb-3">
@@ -1658,6 +1707,7 @@ export const AdminCoupleEditorModal: React.FC<AdminCoupleEditorModalProps> = ({
                       <img 
                         src={formatImageUrl(photo)} 
                         alt={`Gallery ${index + 1}`}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover cursor-pointer"
                         onClick={() => setGalleryLightbox(formatImageUrl(photo) || photo)}
                         onError={(e) => handleImageError(e)}
